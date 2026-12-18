@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="建中38桌球">
+  <rect width="512" height="512" rx="108" fill="#1d4ed8"/>
+  <circle cx="256" cy="256" r="188" fill="#1e40af"/>
+  <circle cx="318" cy="168" r="46" fill="#f97316"/>
+  <circle cx="304" cy="154" r="12" fill="#fdba74" opacity="0.85"/>
+  <g transform="translate(118 168) rotate(-28)">
+    <ellipse cx="92" cy="92" rx="86" ry="96" fill="#f8fafc"/>
+    <ellipse cx="92" cy="92" rx="70" ry="80" fill="#ef4444"/>
+    <ellipse cx="78" cy="74" rx="22" ry="28" fill="#fecaca" opacity="0.55"/>
+    <rect x="74" y="176" width="36" height="118" rx="16" fill="#f8fafc"/>
+    <rect x="80" y="188" width="24" height="92" rx="10" fill="#e2e8f0"/>
+  </g>
+</svg>
