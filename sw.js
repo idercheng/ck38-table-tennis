@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ckttc38-usatt-shell-v6';
+const CACHE_NAME = 'ckttc38-usatt-shell-v7';
 
 // Paths are relative to this service worker file. On GitHub Pages that means
 // /ck38-table-tennis/sw.js precaches /ck38-table-tennis/*, not the domain root.

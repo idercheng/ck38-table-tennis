@@ -96,7 +96,6 @@
             <tr>
               <th class="center">排名</th>
               <th>姓名</th>
-              <th>初期組別</th>
               <th class="num">初始積分</th>
               <th class="num">微調</th>
               <th class="num">累積增減</th>
@@ -260,7 +259,7 @@
     <section id="tab-players" class="panel">
       <div id="playersGuestHint" class="admin-box">
         <h3>社員名單管理</h3>
-        <p class="hint">新增或調整社員組別、微調分數需管理員登入，且必須在有網路時儲存。</p>
+        <p class="hint">新增或調整社員初始積分、微調分數需管理員登入，且必須在有網路時儲存。</p>
         <button class="btn-primary" type="button" id="playersLoginBtn">管理員登入</button>
       </div>
       <div id="adminPlayerBox" class="admin-box" hidden>
@@ -272,7 +271,7 @@
             <input type="text" id="pName" placeholder="例如：王小明" required />
           </div>
           <div class="field">
-            <label for="pTier">初始組別</label>
+            <label for="pTier">初始積分</label>
             <select id="pTier">
               <option value="1650">1650</option>
               <option value="1500" selected>1500</option>
@@ -293,7 +292,6 @@
           <thead>
             <tr>
               <th>姓名</th>
-              <th>初期組別</th>
               <th class="num">初始積分</th>
               <th class="num">微調</th>
               <th class="num">最新積分</th>
