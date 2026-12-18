@@ -525,7 +525,6 @@
     $('statPlayers').textContent = s.totalPlayers ?? (viewState.standings || []).length ?? 0;
     $('statMatches').textContent = s.totalMatches ?? (viewState.matches || []).length ?? 0;
     $('statAvg').textContent = s.avgScore ?? 1500;
-    $('statTop').textContent = s.topPlayerText || '-';
     if (viewState.updatedAt) {
       $('updatedAtText').textContent = '最後更新：' + viewState.updatedAt + '（一般人免登入瀏覽）';
     }
