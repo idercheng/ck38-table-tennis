@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>建中38桌球社｜USATT 積分賽系統</title>
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="description" content="建中38桌球社 USATT 桌球積分賽管理與查詢系統，支援離線記分。" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="建中38桌球" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="top-stack">
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>建中38桌球社｜USATT 積分賽系統</h1>
+        <p id="updatedAtText">免登入即時查榜・管理員登入後可登錄成績</p>
+      </div>
+      <div class="auth-box">
+        <span id="roleBadge" class="badge-role">訪客瀏覽模式</span>
+        <button id="loginBtn" class="btn-light" type="button">管理員登入</button>
+        <button id="logoutBtn" class="btn-light" type="button" hidden>登出</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="statusBar" class="status-bar">
+    <div class="status-inner">
+      <div class="status-main">
+        <span id="statusDot" class="status-dot">🟢</span>
+        <span id="statusText">已連線</span>
+      </div>
+      <div class="status-actions">
+        <button id="pendingToggleBtn" class="btn-sync" type="button" hidden>待上傳 0 筆</button>
+        <button id="refreshBtn" class="btn-light" type="button">重新整理</button>
+      </div>
+    </div>
+    <div id="pendingDrawer" class="pending-drawer">
+      <div class="pending-card">
+        <h3>待上傳比賽佇列</h3>
+        <p class="hint">這些場次已存在手機，連網後會自動上傳。上傳前可刪除誤記場次。</p>
+        <div id="pendingList"></div>
+        <button id="syncNowBtn" class="btn-primary" type="button" style="width:100%; margin-top:10px;">立即同步上傳</button>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">登錄社員數</div>
+        <div class="stat-value" id="statPlayers">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">累積對戰場次</div>
+        <div class="stat-value" id="statMatches">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">全社平均積分</div>
+        <div class="stat-value" id="statAvg">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">目前積分王</div>
+        <div class="stat-value" id="statTop" style="font-size:1.02rem;">-</div>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabBar">
+      <button class="tab-btn active" type="button" data-tab="standings">積分總表</button>
+      <button class="tab-btn" type="button" data-tab="record">登錄比賽結果</button>
+      <button class="tab-btn" type="button" data-tab="matches">對戰紀錄</button>
+      <button class="tab-btn" type="button" data-tab="schedule">現場循環排賽程</button>
+      <button class="tab-btn" type="button" data-tab="rules">USATT 對照表</button>
+      <button class="tab-btn" type="button" data-tab="players">社員名單管理</button>
+    </div>
+
+    <section id="tab-standings" class="panel active">
+      <div class="toolbar">
+        <div class="field search-box">
+          <label for="standingsSearch">搜尋社員</label>
+          <input type="search" id="standingsSearch" placeholder="輸入姓名篩選" />
+        </div>
+        <span class="hint">點擊姓名可查看該社員對戰紀錄</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">排名</th>
+              <th>姓名</th>
+              <th>初期組別</th>
+              <th class="num">初始積分</th>
+              <th class="num">微調</th>
+              <th class="num">累積增減</th>
+              <th class="num">最新積分</th>
+              <th class="num">出賽</th>
+              <th class="num">勝</th>
+              <th class="num">敗</th>
+              <th class="num">勝率</th>
+              <th id="thPlayerAction" class="center" hidden>操作</th>
+            </tr>
+          </thead>
+          <tbody id="standingsBody">
+            <tr><td colspan="12" class="center">載入中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-record" class="panel">
+      <div id="recordGuestHint" class="admin-box">
+        <h3>登錄比賽結果</h3>
+        <p class="hint">一般球友可查榜；登錄成績請先以管理員身分登入。離線時也可繼續記分，連網後自動上傳。</p>
+        <button class="btn-primary" type="button" id="recordLoginBtn">管理員登入</button>
+      </div>
+      <div id="adminMatchBox" class="admin-box" hidden>
+        <h3>管理員：登錄新對戰結果</h3>
+        <p class="hint">送出後會先暫存在手機，再依網路狀態上傳。系統會依 USATT 對照表計算積分。</p>
+        <form id="matchForm" class="form-row">
+          <div class="field">
+            <label for="mDate">比賽日期</label>
+            <input type="date" id="mDate" required />
+          </div>
+          <div class="field">
+            <label for="mWinner">勝方</label>
+            <select id="mWinner" required></select>
+          </div>
+          <div class="field">
+            <label for="mLoser">敗方</label>
+            <select id="mLoser" required></select>
+          </div>
+          <div class="field">
+            <label for="mScorePreset">局數比分</label>
+            <select id="mScorePreset">
+              <option value="">未填</option>
+              <option value="3:0">3:0</option>
+              <option value="3:1">3:1</option>
+              <option value="3:2">3:2</option>
+              <option value="2:0">2:0</option>
+              <option value="2:1">2:1</option>
+              <option value="custom">自訂</option>
+            </select>
+          </div>
+          <div class="field" id="customScoreField" hidden>
+            <label for="mScoreCustom">自訂比分</label>
+            <input type="text" id="mScoreCustom" placeholder="例如 3:1 或 2:0" />
+          </div>
+          <div class="field">
+            <label for="mNote">組別／備註</label>
+            <input type="text" id="mNote" value="社團積分賽" />
+          </div>
+          <div class="field">
+            <button class="btn-primary" style="width:100%;" type="submit">登錄並算分</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-matches" class="panel">
+      <div id="pendingHistoryBanner" class="pending-banner" hidden></div>
+      <div class="toolbar">
+        <div class="field" style="min-width:200px;">
+          <label for="filterPlayer">篩選社員</label>
+          <select id="filterPlayer">
+            <option value="">全部場次</option>
+          </select>
+        </div>
+        <span class="hint">系統依場次順序累計賽前基準分並計算增減</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">#</th>
+              <th>日期</th>
+              <th>勝方</th>
+              <th>敗方</th>
+              <th class="center">比分</th>
+              <th class="num">賽前分 (勝/敗)</th>
+              <th class="num">分差</th>
+              <th class="center">類型</th>
+              <th class="num">勝方得分</th>
+              <th class="num">敗方失分</th>
+              <th>備註</th>
+              <th id="thAction" class="center" hidden>操作</th>
+            </tr>
+          </thead>
+          <tbody id="matchesBody">
+            <tr><td colspan="12" class="center">載入中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-schedule" class="panel">
+      <p class="hint" style="margin-top:0;">
+        選擇同組選手名單後，系統會自動產生標準單循環對戰順序與輪空計分員。此功能可完全離線使用。管理員登入後，快速記分會帶入登錄表單並可離線送出。
+      </p>
+      <div class="schedule-grid">
+        <div class="schedule-card">
+          <h4>3 人組單循環（共 3 場）</h4>
+          <div style="display:grid; gap:6px; margin-bottom:10px;">
+            <select class="p3-select"><option value="">-- 選擇 1 號選手 --</option></select>
+            <select class="p3-select"><option value="">-- 選擇 2 號選手 --</option></select>
+            <select class="p3-select"><option value="">-- 選擇 3 號選手 --</option></select>
+          </div>
+          <div id="group3Matches"></div>
+        </div>
+
+        <div class="schedule-card">
+          <h4>4 人組單循環（共 6 場）</h4>
+          <div style="display:grid; gap:6px; margin-bottom:10px;">
+            <select class="p4-select"><option value="">-- 選擇 1 號選手 --</option></select>
+            <select class="p4-select"><option value="">-- 選擇 2 號選手 --</option></select>
+            <select class="p4-select"><option value="">-- 選擇 3 號選手 --</option></select>
+            <select class="p4-select"><option value="">-- 選擇 4 號選手 --</option></select>
+          </div>
+          <div id="group4Matches"></div>
+        </div>
+
+        <div class="schedule-card">
+          <h4>5 人組單循環（共 10 場）</h4>
+          <div style="display:grid; gap:6px; margin-bottom:10px;">
+            <select class="p5-select"><option value="">-- 選擇 1 號選手 --</option></select>
+            <select class="p5-select"><option value="">-- 選擇 2 號選手 --</option></select>
+            <select class="p5-select"><option value="">-- 選擇 3 號選手 --</option></select>
+            <select class="p5-select"><option value="">-- 選擇 4 號選手 --</option></select>
+            <select class="p5-select"><option value="">-- 選擇 5 號選手 --</option></select>
+          </div>
+          <div id="group5Matches"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-rules" class="panel">
+      <h3 style="margin-top:0;">USATT 11 級積分差加減分對照表</h3>
+      <p class="hint">預期勝出：積分較高者獲勝。爆冷勝出：積分較低者獲勝。勝方加分、敗方扣相同分數。若尚未完成首次同步，會先顯示內建對照表。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>積分差區間</th>
+              <th class="num">預期勝出 (+)</th>
+              <th class="num">爆冷勝出 (+)</th>
+            </tr>
+          </thead>
+          <tbody id="lookupBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-players" class="panel">
+      <div id="playersGuestHint" class="admin-box">
+        <h3>社員名單管理</h3>
+        <p class="hint">新增或調整社員組別、微調分數需管理員登入，且必須在有網路時儲存。</p>
+        <button class="btn-primary" type="button" id="playersLoginBtn">管理員登入</button>
+      </div>
+      <div id="adminPlayerBox" class="admin-box" hidden>
+        <h3>管理員：新增或調整社員基準分（一般組 1500 / 進階組 1650 / 休閒組 1350）</h3>
+        <p id="playerOfflineNote" class="hint">離線時無法寫入雲端名單。請先連上網路再儲存或刪除社員。</p>
+        <form id="playerForm" class="form-row">
+          <div class="field">
+            <label for="pName">社員姓名</label>
+            <input type="text" id="pName" placeholder="例如：王小明" required />
+          </div>
+          <div class="field">
+            <label for="pTier">初始組別</label>
+            <select id="pTier">
+              <option value="進階組1650">進階組 1650</option>
+              <option value="一般組1500" selected>一般組 1500</option>
+              <option value="休閒組1350">休閒組 1350</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pAdj">前5場動態微調 (-100~+100)</label>
+            <input type="number" id="pAdj" value="0" min="-100" max="100" />
+          </div>
+          <div class="field">
+            <button class="btn-primary" style="width:100%;" type="submit">儲存社員</button>
+          </div>
+        </form>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>姓名</th>
+              <th>初期組別</th>
+              <th class="num">初始積分</th>
+              <th class="num">微調</th>
+              <th class="num">最新積分</th>
+            </tr>
+          </thead>
+          <tbody id="playersBody">
+            <tr><td colspan="5" class="center">載入中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <details class="install-tip">
+      <summary>如何加入手機主畫面離線使用</summary>
+      <p>把這個系統加到主畫面後，即使球館沒有網路也能開啟查榜與記分。</p>
+      <ul>
+        <li><strong>iPhone / iPad（Safari）</strong>：點下方「分享」→「加入主畫面」→ 新增。</li>
+        <li><strong>Android（Chrome）</strong>：點右上角選單 →「安裝應用程式」或「加到主畫面」。</li>
+      </ul>
+    </details>
+  </div>
+
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>管理員登入</h3>
+      <p>一般球友無需登入即可瀏覽排行榜與賽程；管理員請輸入密碼以登錄成績或調整名單。登入狀態會保存在這支手機，方便球館離線使用。</p>
+      <div class="field">
+        <label for="adminPasswordInput">管理員密碼</label>
+        <input type="password" id="adminPasswordInput" placeholder="輸入管理員密碼" autocomplete="current-password" />
+      </div>
+      <div class="modal-actions">
+        <button class="tab-btn" type="button" id="cancelLoginBtn">取消</button>
+        <button class="btn-primary" type="button" id="confirmLoginBtn">確認登入</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./js/app.js"></script>
+</body>
+</html>
