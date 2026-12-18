@@ -535,7 +535,7 @@
     const tbody = $('standingsBody');
     const q = ($('standingsSearch').value || '').trim();
     const list = (viewState.standings || []).filter((p) => !q || String(p.name).includes(q));
-    const cols = isAdmin ? 12 : 11;
+    const cols = isAdmin ? 11 : 10;
     if (!list.length) {
       tbody.innerHTML = `<tr><td colspan="${cols}" class="center">${q ? '找不到符合的社員' : '尚無社員資料，請連線同步或請管理員新增'}</td></tr>`;
       return;
@@ -549,7 +549,6 @@
         <tr>
           <td class="center"><strong>${p.rank ?? '-'}</strong></td>
           <td><button class="player-link" type="button" data-filter-player="${escapeHtml(p.name)}">${escapeHtml(p.name)}</button></td>
-          <td>${escapeHtml(p.tier || '-')}</td>
           <td class="num">${p.baseScore ?? '-'}</td>
           <td class="num">${signed(p.adjustment)}</td>
           <td class="num ${deltaClass}">${signed(p.deltaSum)}</td>
@@ -568,13 +567,12 @@
     const tbody = $('playersBody');
     const list = viewState.standings || [];
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="5" class="center">尚無社員資料</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="4" class="center">尚無社員資料</td></tr>';
       return;
     }
     tbody.innerHTML = list.map((p) => `
       <tr>
         <td>${escapeHtml(p.name)}</td>
-        <td>${escapeHtml(p.tier || '-')}</td>
         <td class="num">${p.baseScore ?? '-'}</td>
         <td class="num">${signed(p.adjustment)}</td>
         <td class="num score-pill">${p.currentScore ?? '-'}</td>
