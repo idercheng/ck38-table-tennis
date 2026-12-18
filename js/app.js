@@ -23,6 +23,9 @@
   ];
 
   const TIER_BASE = {
+    '1650': 1650,
+    '1500': 1500,
+    '1350': 1350,
     '進階組1650': 1650,
     '一般組1500': 1500,
     '休閒組1350': 1350
@@ -206,7 +209,7 @@
       if (!p || !p.name) return;
       roster[p.name] = {
         name: p.name,
-        tier: p.tier || '一般組1500',
+        tier: p.tier || '1500',
         adjustment: Number(p.adjustment) || 0,
         baseScore: Number(p.baseScore ?? TIER_BASE[p.tier] ?? 1500)
       };
@@ -215,7 +218,7 @@
       if (!p || !p.name) return;
       roster[p.name] = {
         name: p.name,
-        tier: p.tier || roster[p.name]?.tier || '一般組1500',
+        tier: p.tier || roster[p.name]?.tier || '1500',
         adjustment: Number(p.adjustment ?? roster[p.name]?.adjustment ?? 0),
         baseScore: Number(p.baseScore ?? roster[p.name]?.baseScore ?? TIER_BASE[p.tier] ?? 1500)
       };
@@ -240,8 +243,8 @@
       if (ratings[loser] == null) ratings[loser] = 1500;
       if (!stats[winner]) stats[winner] = { played: 0, wins: 0, losses: 0, deltaSum: 0 };
       if (!stats[loser]) stats[loser] = { played: 0, wins: 0, losses: 0, deltaSum: 0 };
-      if (!roster[winner]) roster[winner] = { name: winner, tier: '一般組1500', adjustment: 0, baseScore: 1500 };
-      if (!roster[loser]) roster[loser] = { name: loser, tier: '一般組1500', adjustment: 0, baseScore: 1500 };
+      if (!roster[winner]) roster[winner] = { name: winner, tier: '1500', adjustment: 0, baseScore: 1500 };
+      if (!roster[loser]) roster[loser] = { name: loser, tier: '1500', adjustment: 0, baseScore: 1500 };
 
       const ratingA = ratings[winner];
       const ratingB = ratings[loser];
