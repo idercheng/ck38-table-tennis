@@ -218,7 +218,7 @@ button:disabled {
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 12px;
 }
@@ -554,7 +554,7 @@ tr:hover td:nth-child(2) { background: #f8fafc; }
 
 @media (min-width: 720px) {
   .brand h1 { font-size: 1.25rem; }
-  .stats-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stats-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .form-row { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .schedule-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
   .panel { padding: 18px; }
