@@ -37,6 +37,8 @@
   let lastSyncedAt = '';
   let adminPassword = '';
   let isAdmin = false;
+  let adminViewStats = null;
+  let hasCountedView = false;
   let isOnline = navigator.onLine;
   let isSyncing = false;
   let syncLock = false;
@@ -383,7 +385,9 @@
   }
 
   async function apiGetData() {
-    const res = await fetchWithTimeout(API_URL + '?api=data', { method: 'GET', redirect: 'follow' });
+    const countParam = !hasCountedView ? '&countView=1' : '';
+    hasCountedView = true;
+    const res = await fetchWithTimeout(API_URL + '?api=data' + countParam, { method: 'GET', redirect: 'follow' });
     const json = await parseApiResponse(res);
     if (!json || json.ok === false) {
       throw new Error((json && json.message) || '讀取資料失敗');
@@ -417,6 +421,7 @@
     serverState = normalizeData(data);
     lastSyncedAt = new Date().toISOString();
     persistServerState();
+    if (isAdmin && adminPassword && navigator.onLine) fetchAdminViewStats();
     refreshViewState();
     renderAll();
   }
@@ -490,6 +495,7 @@
     $('thPlayerAction').hidden = !isAdmin;
     $('loginBtn').hidden = isAdmin;
     $('logoutBtn').hidden = !isAdmin;
+    if ($('adminViewCard')) $('adminViewCard').hidden = !isAdmin;
     const badge = $('roleBadge');
     if (isAdmin) {
       badge.textContent = '管理員已登入';
@@ -525,6 +531,15 @@
     $('statPlayers').textContent = s.totalPlayers ?? (viewState.standings || []).length ?? 0;
     $('statMatches').textContent = s.totalMatches ?? (viewState.matches || []).length ?? 0;
     $('statAvg').textContent = s.avgScore ?? 1500;
+    if ($('statViews')) {
+      if (isAdmin && adminViewStats) {
+        $('statViews').textContent = adminViewStats.total ?? 0;
+        $('statViewsDetail').textContent = `今日 ${adminViewStats.today ?? 0}｜PWA ${adminViewStats.pwa ?? 0}・網頁 ${adminViewStats.web ?? 0}`;
+      } else {
+        $('statViews').textContent = '-';
+        $('statViewsDetail').textContent = '';
+      }
+    }
     if (viewState.updatedAt) {
       $('updatedAtText').textContent = '最後更新：' + viewState.updatedAt + '（一般人免登入瀏覽）';
     }
@@ -939,9 +954,11 @@
         adminPassword = pw;
         isAdmin = true;
         authBlocked = false;
+        if (res.viewStats) adminViewStats = res.viewStats;
         persistAdmin();
         closeLoginModal();
         renderAll();
+        if (!res.viewStats) fetchAdminViewStats();
         showToast(res.message || '已切換為管理員模式');
         if (pendingMatches.length) syncPendingMatches({ silentEmpty: true });
       } else {
@@ -952,9 +969,21 @@
     }
   }
 
+  async function fetchAdminViewStats() {
+    if (!isAdmin || !adminPassword || !navigator.onLine) return;
+    try {
+      const res = await apiPost({ action: 'getAdminStats', password: adminPassword });
+      if (res && res.ok && res.viewStats) {
+        adminViewStats = res.viewStats;
+        renderStats();
+      }
+    } catch (_) {}
+  }
+
   function logoutAdmin() {
     adminPassword = '';
     isAdmin = false;
+    adminViewStats = null;
     persistAdmin();
     renderAll();
     showToast('已登出管理員模式');
